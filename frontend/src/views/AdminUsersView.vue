@@ -32,7 +32,10 @@ const selectedName = computed(
 
 const monthFiltered = computed(() =>
   monthFilter.value
-    ? store.transactions.filter(t => t.date.startsWith(monthFilter.value))
+    ? store.transactions.filter((t) => {
+        const monthKey = `${t.year}-${String(t.month).padStart(2, '0')}`
+        return monthKey === monthFilter.value
+      })
     : store.transactions,
 )
 

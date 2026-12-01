@@ -319,7 +319,7 @@ function resetData() {
         </div>
         <div class="rounded-lg bg-surface-alt border border-border p-3">
           <p class="text-xs font-medium text-text-muted">25th Cutoff</p>
-          <p class="mt-1 text-sm font-semibold text-text">For the selected expense month, include expenses dated 1st–9th and 25th–end</p>
+          <p class="mt-1 text-sm font-semibold text-text">For the selected month, include expenses dated 25th–month end and 1st–9th of the next month</p>
         </div>
       </div>
     </section>

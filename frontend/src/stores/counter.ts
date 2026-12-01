@@ -48,8 +48,18 @@ export function cutoffPeriodForDate(
 } {
   const parsedDate = new Date(`${date}T00:00:00.000Z`)
   const day = parsedDate.getUTCDate()
-  const month = parsedDate.getUTCMonth() + 1
-  const year = parsedDate.getUTCFullYear()
+  let month = parsedDate.getUTCMonth() + 1
+  let year = parsedDate.getUTCFullYear()
+
+  // The 25th cutoff starts on the 25th of a month and continues through
+  // the 9th of the following month.
+  if (day <= 9) {
+    month -= 1
+    if (month === 0) {
+      month = 12
+      year -= 1
+    }
+  }
 
   return {
     cutoff: day >= 10 && day <= 24 ? 'A' : 'B',
@@ -78,8 +88,8 @@ export function cutoffPeriodDateRange(
     }
   }
   return {
-    start: new Date(Date.UTC(year, month - 1, 1)),
-    end: new Date(Date.UTC(year, month, 0)),
+    start: new Date(Date.UTC(year, month - 1, 25)),
+    end: new Date(Date.UTC(year, month, 9)),
   }
 }
 
@@ -90,8 +100,8 @@ export function cutoffPeriodBounds(
   month: number,
   type: 'income' | 'expense' = 'income',
 ): { start: number; end: number } {
-  const { start, end } = cutoffPeriodDateRange(period, year, month, type)
-  return { start: start.getUTCDate(), end: end.getUTCDate() }
+  if (period === 'A') return { start: 10, end: 24 }
+  return { start: 25, end: 9 }
 }
 
 export function cutoffPeriodName(period: CutoffPeriod): string {
@@ -108,8 +118,15 @@ export function formatCutoffPeriodRange(
   const monthName = monthStart.toLocaleString('en-PH', { month: 'long', timeZone: 'UTC' })
   if (period === 'A') return `${monthName} 10–24, ${year}`
 
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate()
-  return `${monthName} 1–9 and 25–${lastDay}, ${year}`
+  const nextMonthStart = new Date(Date.UTC(year, month, 1))
+  const nextMonthName = nextMonthStart.toLocaleString('en-PH', { month: 'long', timeZone: 'UTC' })
+  if (month === 12) {
+    return `${monthName} 25, ${year}–${nextMonthName} 9, ${year + 1}`
+  }
+  if (monthStart.getUTCFullYear() === nextMonthStart.getUTCFullYear()) {
+    return `${monthName} 25–${nextMonthName} 9, ${year}`
+  }
+  return `${monthName} 25, ${year}–${nextMonthName} 9, ${year + 1}`
 }
 
 // ---------------------------------------------------------------------------
